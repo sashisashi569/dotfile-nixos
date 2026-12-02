@@ -1,7 +1,8 @@
 # Remote-as-truth automatic upgrade.
 #
 # GitHub Actions updates flake.lock and builds both hosts; only a successful
-# build is committed.  On the machine, two timers cooperate:
+# build is committed, with the `nix store diff-closures` of the old/new system
+# closures in the commit message.  On the machine, two timers cooperate:
 #
 #   * every week at 22:00, `nixos-rebuild boot --refresh` installs the next
 #     boot generation from the remote flake;

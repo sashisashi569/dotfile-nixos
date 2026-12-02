@@ -45,7 +45,16 @@ jobs:
             accept-flake-config = true
 
       - name: Update flake inputs
-        run: nix flake update
+        id: update
+        run: |
+          set -euo pipefail
+          nix flake update
+          if git diff --quiet -- flake.lock; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "flake.lock is already up to date"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # Build both hosts.  The workflow only commits flake.lock if every
       # configuration evaluates and builds; a failure leaves the remote lock
@@ -53,24 +62,71 @@ jobs:
       # rebuild consumes.
       - name: Build sashi-main and sashi-letsnote
         run: |
+          set -euo pipefail
           nix build \
             --accept-flake-config \
             --keep-going \
             --no-link \
             --print-out-paths \
             .#nixosConfigurations.sashi-main.config.system.build.toplevel \
-            .#nixosConfigurations.sashi-letsnote.config.system.build.toplevel
+            .#nixosConfigurations.sashi-letsnote.config.system.build.toplevel \
+            | tee "$RUNNER_TEMP/updated-paths"
 
-      - name: Commit and push flake.lock
+      # `nix store diff-closures` needs both closures realised, so rebuild HEAD
+      # (the revision containing the lock from before `nix flake update`) from
+      # a clean archive of the commit.  Skipped when the lock did not change.
+      - name: Build previous revision for the store diff
+        if: steps.update.outputs.changed == 'true'
         run: |
-          if git diff --quiet -- flake.lock; then
-            echo "flake.lock is already up to date"
-            exit 0
-          fi
+          set -euo pipefail
+          previous="$RUNNER_TEMP/previous-revision"
+          mkdir -p "$previous"
+          git archive HEAD | tar -x -C "$previous"
+
+          nix build \
+            --accept-flake-config \
+            --keep-going \
+            --no-link \
+            --print-out-paths \
+            "path:${previous}#nixosConfigurations.sashi-main.config.system.build.toplevel" \
+            "path:${previous}#nixosConfigurations.sashi-letsnote.config.system.build.toplevel" \
+            | tee "$RUNNER_TEMP/previous-paths"
+
+      - name: Commit and push flake.lock with store diff
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+
+          # `nix build --print-out-paths` emits one line per host in the order
+          # the attributes were passed above.
+          message="$RUNNER_TEMP/commit-message"
+          hosts=(sashi-main sashi-letsnote)
+          {
+            echo "flake.lock: weekly update $(date -u +%F)"
+            echo
+            for i in "${!hosts[@]}"; do
+              host="${hosts[$i]}"
+              previous="$(sed -n "$((i + 1))p" "$RUNNER_TEMP/previous-paths")"
+              updated="$(sed -n "$((i + 1))p" "$RUNNER_TEMP/updated-paths")"
+              echo "Store diff (${host}):"
+              # diff-closures emits ANSI colours even when piped; keep the
+              # commit message plain text.
+              if diff_output="$(nix store diff-closures "$previous" "$updated" | sed -E 's/\x1B\[[0-9;]*m//g')"; then
+                if [ -n "$diff_output" ]; then
+                  printf '%s\n' "$diff_output"
+                else
+                  echo "(no package changes)"
+                fi
+              else
+                echo "(store diff unavailable)"
+              fi
+              echo
+            done
+          } > "$message"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add flake.lock
-          git commit -m "flake.lock: weekly update $(date -u +%F)"
+          git commit -F "$message"
           git pull --rebase origin main
           git push origin HEAD:main

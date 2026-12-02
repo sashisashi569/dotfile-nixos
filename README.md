@@ -159,8 +159,14 @@ NixOS flake です。GitHub Actions が毎週 `flake.lock` を更新して全ホ
 毎週日曜 12:00 UTC（21:00 JST）に:
 
 1. `nix flake update` を実行
-2. `sashi-main` と `sashi-letsnote` の `system.build.toplevel` を `nix build`
-3. 両方成功した場合だけ `flake.lock` をコミットして `main` へ push
+2. `sashi-main` と `sashi-letsnote` の更新後の `system.build.toplevel` を `nix build`
+3. ロックが変わった場合、更新前（HEAD）の両ホストも diff 用に `nix build`
+4. すべて成功した場合だけ `flake.lock` をコミットして `main` へ push
+
+コミットメッセージには、各ホストについて更新前後の closure を比べた
+`nix store diff-closures` の出力（追加・削除・バージョン変更された
+パッケージ）を含めます。更新前の closure もビルドするため、CI のビルド
+時間とディスク使用量は従来より増えます。
 
 ビルドが失敗した場合、リモートの `flake.lock` は前回成功時のまま残ります。
 `workflow_dispatch` で手動実行もできます。リポジトリの Actions 権限を
