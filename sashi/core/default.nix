@@ -35,7 +35,7 @@
         real_whipper="${pkgs.whipper}/bin/whipper"
         if [ $# -ge 2 ] && [ "$1" = "cd" ] && [ "$2" = "rip" ]; then
           shift 2
-          exec "$real_whipper" cd rip -O "$HOME/音楽/raw-ripped" "$@"
+          exec "$real_whipper" cd rip -O "$HOME/Music/raw-ripped" "$@"
         fi
         exec "$real_whipper" "$@"
       '';
@@ -107,6 +107,19 @@
     # Linux default is "1.0 0"; a little contrast makes glyphs less washed out.
     text_composition_strategy 1.0 20
   '';
+
+  # Keep the XDG user directories in English even though the system locale is
+  # ja_JP.UTF-8.  xdg-user-dirs-update otherwise names them from the current
+  # locale (ダウンロード, ドキュメント, ...); these explicit paths plus the
+  # generated user-dirs.conf (enabled=False) pin them regardless of LANG/LC_*.
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+  };
+  # ~/.config/user-dirs.dirs already exists as a regular file on existing
+  # systems, so allow home-manager to replace it with its managed symlink.
+  xdg.configFile."user-dirs.dirs".force = true;
+  xdg.configFile."user-dirs.conf".force = true;
 
   xdg.mimeApps = {
     enable = true;
