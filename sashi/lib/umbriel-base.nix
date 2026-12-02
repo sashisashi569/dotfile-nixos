@@ -47,11 +47,8 @@
   disable_while_typing = true
 
   [input.focus]
-  follows_mouse = true
-  # Hover-to-focus normally scrolls the strip to reveal the newly focused
-  # column (default limit 0.5 viewport widths).  0.0 restricts focus to fully
-  # visible windows and disables that auto-scroll.
-  follows_mouse_max_scroll = 0.0
+  # Focus on click only; pointer hover does not change focus.
+  follows_mouse = "off"
 
   [appearance]
   prefer_no_csd = true
@@ -199,6 +196,9 @@
   "XF86AudioRaiseVolume" = "spawn ${noctalia}/bin/noctalia msg volume-up"
   "XF86AudioLowerVolume" = "spawn ${noctalia}/bin/noctalia msg volume-down"
   "XF86AudioMute" = "spawn ${noctalia}/bin/noctalia msg volume-mute"
+  # Microphone mute: F13 and Mod+Shift+M.  Toggle, so don't repeat while held.
+  "F13" = { action = "spawn ${noctalia}/bin/noctalia msg mic-mute", repeat = false }
+  "Mod+Shift+M" = { action = "spawn ${noctalia}/bin/noctalia msg mic-mute", repeat = false }
   "XF86MonBrightnessUp" = "spawn ${noctalia}/bin/noctalia msg brightness-up"
   "XF86MonBrightnessDown" = "spawn ${noctalia}/bin/noctalia msg brightness-down"
 
