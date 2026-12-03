@@ -19,7 +19,7 @@
     yubioath-flutter
     monophony
     recordbox
-    mpv
+    vlc
     libdvdcss
     picard
     mkvtoolnix # mkvmerge

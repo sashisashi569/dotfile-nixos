@@ -130,7 +130,7 @@ NixOS flake です。GitHub Actions が毎週 `flake.lock` を更新して全ホ
 
 | 分類 | 内容 |
 | --- | --- |
-| package | `keepassxc`, `yubioath-flutter`, `thunderbird`, `tor-browser`, `opencode`, `uv`, `nodejs_22`, `arduino-ide`, `nautilus`, `eog`, `mpv`, `kitty` など |
+| package | `keepassxc`, `yubioath-flutter`, `thunderbird`, `tor-browser`, `opencode`, `uv`, `nodejs_22`, `arduino-ide`, `nautilus`, `eog`, `vlc`, `kitty` など |
 | package | `picard`, `whipper` ラッパー, `mkvtoolnix` |
 | package | `recordbox`（音楽プレイヤー） |
 | option | MIME apps, GTK/dconf, pointer cursor |
