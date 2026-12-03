@@ -21,6 +21,7 @@
     recordbox
     vlc
     libdvdcss
+    qbittorrent
     picard
     mkvtoolnix # mkvmerge
 
