@@ -188,6 +188,12 @@ in
         dedicatedServer.openFirewall = false;
       };
 
+      # Wine/Proton use NTSync to emulate NT synchronization primitives.  The
+      # CachyOS kernel builds it as a module (CONFIG_NTSYNC=m), so load it to
+      # expose /dev/ntsync; without that, games fall back to the slower
+      # server/fsync paths.
+      boot.kernelModules = [ "ntsync" ];
+
       # Universal launcher plus the dedicated per-game launchers for titles
       # whose anime-games-launcher store entry is still a WIP stub.
       programs.anime-games-launcher.enable = true;
