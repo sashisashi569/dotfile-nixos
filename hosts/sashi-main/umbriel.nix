@@ -37,6 +37,10 @@ in
     ${import ../../sashi/lib/umbriel-base.nix {
       inherit noctalia;
       kitty = pkgs.kitty;
+      # X11/Wine games enumerate resolutions from XWayland's primary monitor.
+      # Without this, the AOC at (0,0) is treated as primary instead of the
+      # G2725D, so games can open on the wrong panel.
+      xwaylandPrimaryOutput = "Dell Inc. DELL G2725D JFL6S34";
     }}
 
     # Monitors, left to right: AOC G2490W1G4 (portrait) | Dell G2725D |
@@ -69,5 +73,12 @@ in
 
     # Hyprland-style dynamic tiling for the two side monitors.
     ${workspaceLayoutRules}
+
+    # Steam/Proton games: open on the Dell G2725D.  The XWayland primary
+    # above handles X11 monitor enumeration; this rule also covers
+    # Wayland-native game windows.
+    [[window_rule]]
+    match.app_id = "^steam_app_[0-9]+$"
+    default_output = "Dell Inc. DELL G2725D JFL6S34"
   '';
 }

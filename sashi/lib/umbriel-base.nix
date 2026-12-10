@@ -8,6 +8,9 @@
 {
   noctalia,
   kitty,
+  # Connector or EDID monitor identity published to X11 as its primary
+  # monitor.  Empty leaves XWayland's primary selection unmanaged.
+  xwaylandPrimaryOutput ? "",
 }:
 
 ''
@@ -25,6 +28,9 @@
     "fcitx5 -d",
   ]
   xwayland = true
+  ${
+    if xwaylandPrimaryOutput == "" then "" else "xwayland_primary_output = \"${xwaylandPrimaryOutput}\""
+  }
   show_cheatsheet = true
 
   [input]
