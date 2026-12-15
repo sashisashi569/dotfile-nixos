@@ -215,6 +215,23 @@ NixOS flake です。GitHub Actions が毎週 `flake.lock` を更新して全ホ
 > スキップするステップを追加し、ローカル側も `dayOfWeek`/`time` だけでなく
 > キャッチアップの周期判定を 2 週間に変更してください。
 
+### リビルド通知（`sashi/core/rebuild-notify.nix`）
+
+`nixos-rebuild switch` で新しい世代が適用されたとき、または `boot` で
+新しい起動世代が追加されたとき（週次の `nixos-remote-upgrade` を含む）に
+デスクトップ通知を表示します。通知をクリックすると kitty 上で `less` が
+起動し、前の世代から新しい世代までのコミットメッセージを表示します。
+
+- `flake.nix` の `system.configurationRevision` に dotfiles のコミットを
+  記録し、各世代の `nixos-version --configuration-revision` から取得します。
+- コミットログはローカルリポジトリ `~/Projects/dotfile-nixos` を使用し、
+  未取得のコミットは `~/.local/state/nixos-rebuild-notify/repo.git` に
+  ベアキャッシュを作成して取得します。
+- 通知・ログ・状態は `~/.local/state/nixos-rebuild-notify/` に保存されます。
+- ユーザー unit: `nixos-rebuild-notify.path` / `nixos-rebuild-notify.service`
+  / `nixos-rebuild-notify-dialog@.service`。グラフィカルセッション起動時にも
+  前回セッション中に追加された世代を確認します。
+
 ## セットアップ
 
 ### 1. リモート URL を合わせる

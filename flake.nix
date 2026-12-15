@@ -64,6 +64,11 @@
             aagl.nixosModules.default
             chaotic.nixosModules.default
             {
+              # Store the dotfiles revision in each generation so
+              # `nixos-version --configuration-revision` identifies the commit
+              # a generation was built from (used by the rebuild notification).
+              system.configurationRevision = self.rev or self.dirtyRev or null;
+
               nix.settings = aagl.nixConfig;
 
               home-manager.useGlobalPkgs = true;

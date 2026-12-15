@@ -10,6 +10,8 @@
 }:
 
 {
+  imports = [ ./rebuild-notify.nix ];
+
   home.username = "sashi";
   home.homeDirectory = "/home/sashi";
   home.stateVersion = "26.05";
