@@ -60,9 +60,10 @@ in
     mode = "2560x1440@180"
     position = [1080, 0]
     scale = 1.0
-    # Gaming panel: allow adaptive sync and async page flips, but only for
-    # eligible fullscreen windows.
-    vrr = "fullscreen"
+    # Gaming panel: keep adaptive sync enabled while any workspace on this
+    # output has a fullscreen window, so workspace switches do not toggle VRR.
+    # Async page flips stay limited to eligible fullscreen windows.
+    vrr = "fullscreen_any"
     tearing = true
 
     [output."Dell Inc. DELL S2421NX 4T1SD34"]
