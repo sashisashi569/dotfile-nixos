@@ -14,7 +14,17 @@
     modesetting.enable = true;
     open = true;
     nvidiaSettings = true;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+
+    # Pin to the 580 LTSB branch.  The 620 open kernel module (620.85.02,
+    # which nixpkgs currently ships as `stable`) has a GPU VA/DMA mapping
+    # corruption bug under VRAM pressure: intermapRegisterDmaMapping failures
+    # corrupt the DevMemoryTable btree and teardown oopses in btreeUnlink,
+    # deadlocking the RM lock and hard-locking the whole machine (typically
+    # triggered by Proton/Vulkan games).  See NVIDIA/open-gpu-kernel-modules
+    # issues #1540 and #1697 and PRs #1542 / #1705 / #1706.  The 580 branch is
+    # unaffected and supported until 2028; drop this pin once a fixed 620+
+    # driver is available.
+    package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
   };
 
   # VA-API bridge for NVDEC hardware video decoding, plus the OpenCL ICD
