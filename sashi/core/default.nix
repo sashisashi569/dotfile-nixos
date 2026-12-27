@@ -10,7 +10,10 @@
 }:
 
 {
-  imports = [ ./rebuild-notify.nix ];
+  imports = [
+    ./bash.nix
+    ./rebuild-notify.nix
+  ];
 
   home.username = "sashi";
   home.homeDirectory = "/home/sashi";
