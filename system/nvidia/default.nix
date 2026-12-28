@@ -15,16 +15,37 @@
     open = true;
     nvidiaSettings = true;
 
-    # Pin to the 580 LTSB branch.  The 620 open kernel module (620.85.02,
-    # which nixpkgs currently ships as `stable`) has a GPU VA/DMA mapping
-    # corruption bug under VRAM pressure: intermapRegisterDmaMapping failures
-    # corrupt the DevMemoryTable btree and teardown oopses in btreeUnlink,
-    # deadlocking the RM lock and hard-locking the whole machine (typically
-    # triggered by Proton/Vulkan games).  See NVIDIA/open-gpu-kernel-modules
-    # issues #1540 and #1697 and PRs #1542 / #1705 / #1706.  The 580 branch is
-    # unaffected and supported until 2028; drop this pin once a fixed 620+
-    # driver is available.
-    package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+    # Use the latest driver (620.85.02 open kernel modules in nixpkgs stable)
+    # rather than the slower 580 LTSB branch, with the upstream fixes for the
+    # 620 GPU VA/DMA mapping corruption bug backported.  Under VRAM pressure
+    # intermapRegisterDmaMapping failures corrupt the DevMemoryTable btree;
+    # teardown then oopses in btreeUnlink or cycles the table and deadlocks
+    # the RM lock (typically triggered by Proton/Vulkan games).  See
+    # NVIDIA/open-gpu-kernel-modules issues #1540 and #1697.
+    #
+    # The fixes are still unmerged upstream:
+    #   - PR #1542: keep the VirtualMemory in DevMemoryTable when a mapping
+    #     insert fails
+    #   - PR #1705: align partial VirtualMemory unmaps to the mapping page size
+    #   - PR #1706: normalize sub-big-page shifted full VirtualMemory unmaps
+    #     (rebased on #1705: they share helpers and conflict textually)
+    #
+    # Drop these patches once a fixed 620+ driver is available.
+    package =
+      let
+        base = config.boot.kernelPackages.nvidiaPackages.stable;
+      in
+      base.overrideAttrs (old: {
+        passthru = (old.passthru or { }) // {
+          open = base.open.overrideAttrs (oldOpen: {
+            patches = (oldOpen.patches or [ ]) ++ [
+              ./patches/0001-mapping-list-keep-devm-memory-table-node-on-insert-failure.patch
+              ./patches/0002-rm-align-partial-virtualmemory-unmaps.patch
+              ./patches/0003-rm-normalize-shifted-full-virtualmemory-unmaps.patch
+            ];
+          });
+        };
+      });
   };
 
   # VA-API bridge for NVDEC hardware video decoding, plus the OpenCL ICD
