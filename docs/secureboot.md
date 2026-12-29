@@ -71,15 +71,14 @@ this limit without checking `df -h /boot`; if space is tight, lower it to 5–8.
 `nixos-rebuild build` does not need the keys: only the boot/switch activation
 runs the Lanzaboote install hook that signs and writes to the ESP.
 
-### sashi-letsnote is a placeholder
+### sashi-letsnote status (2026-12-29)
 
-`hosts/sashi-letsnote/hardware-configuration.nix` is still the CI placeholder,
-although it declares `/boot` as a vfat ESP.  Lanzaboote is enabled for that host
-so both configurations are evaluated and built, but do **not** create keys or
-enroll them on the real laptop until the generated hardware configuration has
-been installed and the laptop is confirmed to be UEFI with `/boot` as its ESP.
-If the real laptop is legacy BIOS or uses a different boot layout, do not deploy
-this boot module there until the configuration is adapted.
+`hosts/sashi-letsnote/hardware-configuration.nix` now contains the generated
+configuration for the actual Panasonic CF-QV9 (UEFI with `/boot` as the ESP).
+Lanzaboote is installed, custom keys have been created and enrolled, and
+`bootctl status` reports `Secure Boot: enabled (user)`.  The key material lives
+in `/var/lib/sbctl` outside the repository; back it up offline as described
+above and never commit it.
 
 ## One-time enrollment, in this order
 

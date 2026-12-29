@@ -11,6 +11,9 @@
   # Connector or EDID monitor identity published to X11 as its primary
   # monitor.  Empty leaves XWayland's primary selection unmanaged.
   xwaylandPrimaryOutput ? "",
+  # XKB layout name.  Hosts with a non-US keyboard override this; the default
+  # keeps sashi-main's layout.
+  keyboardLayout ? "us",
 }:
 
 ''
@@ -37,7 +40,7 @@
   middle_click_paste = false
 
   [input.keyboard]
-  layout = "us"
+  layout = "${keyboardLayout}"
   repeat_rate = 25
   repeat_delay = 600
   numlock_toggle = true

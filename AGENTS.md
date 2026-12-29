@@ -5,7 +5,7 @@
 NixOS flake for two hosts:
 
 - `sashi-main` — desktop, NVIDIA, gaming (Steam/AAGL), libvirt/QEMU
-- `sashi-letsnote` — laptop, no NVIDIA/gaming; `hosts/sashi-letsnote/hardware-configuration.nix` is a CI placeholder (not real hardware values)
+- `sashi-letsnote` — laptop, no NVIDIA/gaming; `hosts/sashi-letsnote/hardware-configuration.nix` is the real `nixos-generate-config` output for the Panasonic CF-QV9
 
 Shared system modules live in `system/`; host-specific imports in `hosts/<host>/default.nix`.
 Home-manager config is `sashi/core` (shared) + `sashi/gaming` (sashi-main only), imported per host.
@@ -48,7 +48,7 @@ nix fmt   # nixfmt via flake formatter
 - **Do not make `chaotic` follow `nixpkgs`.** In `flake.nix` it intentionally pins its own nixpkgs revision so chaotic-nyx cache substitutions hit.
 - **Keep `sashi.boot.cachyos.nativeOptimization = false`.** Turning on `-march=native` changes the kernel derivation per build CPU, breaking CI/host artifact equality and binary cache substitution.
 - **Shared modules must build for both hosts.** sashi-letsnote has no NVIDIA/gaming stack; don't assume `config.hardware.nvidia` or Steam exists there. Host-level toggles use `sashi.*` options (e.g. `sashi.desktop.gaming.enable`, `sashi.develop.virtualisation.enable`).
-- **Lanzaboote keys are manual and outside the repo.** `sbctl` keys live in `/var/lib/sbctl`; never commit them. `boot`/`switch` activation fails if keys are missing (build/eval is safe). On sashi-main keys are already enrolled; do not create/enroll keys on sashi-letsnote until its hardware config is real and UEFI/ESP is confirmed. Follow `docs/secureboot.md`; `configurationLimit = 10` is sized to the 1 GiB ESP.
+- **Lanzaboote keys are manual and outside the repo.** `sbctl` keys live in `/var/lib/sbctl`; never commit them. `boot`/`switch` activation fails if keys are missing (build/eval is safe). Follow `docs/secureboot.md`; `configurationLimit = 10` is sized to the 1 GiB ESP.
 - **NVIDIA patches are temporary.** `system/nvidia/default.nix` backports unmerged 620 open-module fixes from `system/nvidia/patches/`; don't drop them or switch branches without accounting for the DMA mapping bug described there.
 - **Noctalia UI state overrides the flake.** Settings UI writes `~/.local/state/noctalia/settings.toml`, which beats declarative config, so home activation deletes it (`removeNoctaliaStateOverride`). Make setting changes in `sashi/lib/` or `hosts/<host>/`, not the UI.
 - **Umbriel/Noctalia outputs are keyed by EDID identity, not connector names** (connector numbering changed when the AMD iGPU was disabled on sashi-main).

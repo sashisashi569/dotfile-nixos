@@ -150,7 +150,7 @@ NixOS flake です。GitHub Actions が毎週 `flake.lock` を更新して全ホ
 | ホスト | 内容 |
 | --- | --- |
 | sashi-main | NVIDIA, gaming, libvirt, r8125, FiiO udev, 3 モニタ Umbriel/Noctalia |
-| sashi-letsnote | NVIDIA/gaming なし, 単一パネル Umbriel/Noctalia, hardware-config はプレースホルダ |
+| sashi-letsnote | NVIDIA/gaming なし, 単一 12" 2880x1920 パネル (scale 2.0), JIS キーボード, hardware-config は実機 CF-QV9 の生成結果 |
 
 ## 自動更新・自動アップグレード
 
@@ -244,14 +244,15 @@ NixOS flake です。GitHub Actions が毎週 `flake.lock` を更新して全ホ
 
 ### 2. sashi-letsnote の hardware-configuration.nix
 
-`hosts/sashi-letsnote/hardware-configuration.nix` はプレースホルダです。
-実機で以下を実行し、出力で置き換えてください。
+`hosts/sashi-letsnote/hardware-configuration.nix` は実機 (Panasonic CF-QV9) で
+`nixos-generate-config` を実行した結果に置き換え済みです。LUKS・ESP の UUID・
+CPU microcode は実機の値です。ハードウェア構成を変更した場合のみ再生成し、
+LUKS の discard など生成ファイル以外の追加設定は
+`hosts/sashi-letsnote/hardware.nix` に置いてください。
 
 ```bash
 nixos-generate-config --show-hardware-config
 ```
-
-LUKS・ESP の UUID・CPU microcode などは必ず実機の値にします。
 
 ### 3. 初回ビルド
 
