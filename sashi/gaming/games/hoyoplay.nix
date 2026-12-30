@@ -14,6 +14,7 @@ let
 
   game = mkUmuGame {
     name = "hoyoplay";
+    title = "HoYoPlay";
     exe = "${config.home.homeDirectory}/Games/hoyoplay/drive_c/Program Files/HoYoPlay/launcher.exe";
     prefix = "${config.home.homeDirectory}/Games/hoyoplay";
   };

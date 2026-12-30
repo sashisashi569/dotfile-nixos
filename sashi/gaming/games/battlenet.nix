@@ -13,6 +13,7 @@ let
 
   game = mkUmuGame {
     name = "battlenet";
+    title = "Battle.net";
     exe = "${config.home.homeDirectory}/Games/battlenet/drive_c/Program Files (x86)/Battle.net/Battle.net Launcher.exe";
     prefix = "${config.home.homeDirectory}/Games/battlenet";
   };

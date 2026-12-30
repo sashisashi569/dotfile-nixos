@@ -13,6 +13,7 @@ let
 
   game = mkUmuGame {
     name = "silver-palace";
+    title = "Silver Palace";
     exe = "${config.home.homeDirectory}/Games/silver-palace/drive_c/Program Files/SilverPalaceLauncherGlobal/Launcher.exe";
     prefix = "${config.home.homeDirectory}/Games/silver-palace";
   };

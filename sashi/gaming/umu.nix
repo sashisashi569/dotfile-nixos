@@ -3,6 +3,43 @@
 
 let
   proton = pkgs.proton-ge;
+
+  # Runtime libraries needed by pystray's Ayatana AppIndicator backend (the
+  # Python package's propagated inputs are build-time only; GI needs the
+  # typelib and library directories at runtime).
+  trayPython = pkgs.python3.withPackages (ps: [ ps.pystray ]);
+  trayGirPath = lib.makeSearchPath "lib/girepository-1.0" (
+    map lib.getLib (
+      with pkgs;
+      [
+        at-spi2-core
+        gdk-pixbuf
+        glib
+        gobject-introspection
+        gtk3
+        harfbuzz
+        libayatana-appindicator
+        libdbusmenu-gtk3
+        pango
+      ]
+    )
+  );
+  trayLibPath = lib.makeLibraryPath (
+    with pkgs;
+    [
+      at-spi2-core
+      gdk-pixbuf
+      glib
+      gobject-introspection
+      gtk3
+      harfbuzz
+      libayatana-appindicator
+      libayatana-indicator
+      libdbusmenu-gtk3
+      libx11
+      pango
+    ]
+  );
 in
 {
   # Build a Nix-managed umu launcher for a Windows game, plus a
@@ -11,10 +48,11 @@ in
   # `<name>-stop` command that terminates the whole game session.
   #
   # `<name>` starts a transient systemd user service whose main process is a
-  # supervisor: it launches umu-run and stays alive while any process from the
-  # session remains in the unit's cgroup.  Stopping the unit (or killing the
-  # supervisor) kills the whole cgroup via KillMode=control-group, so Wine/
-  # Proton children left behind by a closed launcher cannot linger.
+  # supervisor: it launches umu-run and a tray icon, and stays alive while any
+  # process from the session remains in the unit's cgroup.  Stopping the unit
+  # (via `<name>-stop`, the tray menu, or killing the supervisor) kills the
+  # whole cgroup via KillMode=control-group, so Wine/Proton children left
+  # behind by a closed launcher cannot linger.
   #
   # Running `<name>-tool` with no arguments opens a shell with the environment
   # exported.  For a new game, add an entry with the expected `exe` path,
@@ -27,6 +65,7 @@ in
       name,
       exe,
       prefix,
+      title ? name,
       gameId ? "umu-default",
       store ? null,
       args ? [ ],
@@ -46,6 +85,22 @@ in
         )}
       '';
 
+      tray = pkgs.writeShellApplication {
+        name = "${name}-tray";
+        runtimeInputs = [
+          trayPython
+          pkgs.systemd
+        ];
+        text = ''
+          export GI_TYPELIB_PATH=${lib.escapeShellArg trayGirPath}
+          export LD_LIBRARY_PATH=${lib.escapeShellArg trayLibPath}"''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          exec python3 ${lib.escapeShellArg "${./umu-tray.py}"} \
+            --unit ${lib.escapeShellArg unit} \
+            --id ${lib.escapeShellArg name} \
+            --label ${lib.escapeShellArg title}
+        '';
+      };
+
       launch = pkgs.writeShellApplication {
         name = "${name}-launch";
         runtimeInputs = [
@@ -55,6 +110,17 @@ in
         ];
         text = ''
           ${exports}
+
+          "${tray}/bin/${name}-tray" &
+          tray_pid=$!
+
+          cleanup_tray() {
+            if [ -n "''${tray_pid:-}" ]; then
+              kill "$tray_pid" 2>/dev/null || true
+              wait "$tray_pid" 2>/dev/null || true
+              tray_pid=""
+            fi
+          }
 
           umu-run "${exe}" ${lib.escapeShellArgs args} &
           child=$!
@@ -73,6 +139,7 @@ in
               remaining=0
               while IFS= read -r pid; do
                 [ "$pid" = "$$" ] && continue
+                [ -n "''${tray_pid:-}" ] && [ "$pid" = "$tray_pid" ] && continue
                 remaining=1
                 break
               done < "$cgroup_dir/cgroup.procs"
@@ -84,6 +151,7 @@ in
             done
           fi
 
+          cleanup_tray
           exit "$status"
         '';
       };
