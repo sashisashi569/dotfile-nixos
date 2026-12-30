@@ -16,10 +16,10 @@
     ./shred.nix
   ];
 
-  # Accept the flake's declared substituters/keys (chaotic-nyx and aagl) when
-  # root runs `nixos-rebuild` from the remote flake.  Without this, the local
-  # rebuild would compile the kernel and gaming launchers from source even
-  # though the caches are declared in flake.nix.
+  # Accept the flake's declared substituter/key (chaotic-nyx) when root runs
+  # `nixos-rebuild` from the remote flake.  Without this, the local rebuild
+  # would compile the kernel from source even though the cache is declared in
+  # flake.nix.
   nix.settings = {
     experimental-features = [
       "nix-command"

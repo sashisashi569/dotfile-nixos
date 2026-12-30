@@ -4,7 +4,7 @@
 
 NixOS flake for two hosts:
 
-- `sashi-main` — desktop, NVIDIA, gaming (Steam/AAGL), libvirt/QEMU
+- `sashi-main` — desktop, NVIDIA, gaming (Steam/umu), libvirt/QEMU
 - `sashi-letsnote` — laptop, no NVIDIA/gaming; `hosts/sashi-letsnote/hardware-configuration.nix` is the real `nixos-generate-config` output for the Panasonic CF-QV9
 
 Shared system modules live in `system/`; host-specific imports in `hosts/<host>/default.nix`.
@@ -40,7 +40,7 @@ nix build --accept-flake-config --no-link --keep-going \
 nix fmt   # nixfmt via flake formatter
 ```
 
-`--accept-flake-config` is required to use the chaotic-nyx and aagl binary caches declared in `flake.nix`; without it the kernel/launchers may be built from source.
+`--accept-flake-config` is required to use the chaotic-nyx binary cache declared in `flake.nix`; without it the kernel may be built from source.
 
 ## Repo-specific constraints
 
