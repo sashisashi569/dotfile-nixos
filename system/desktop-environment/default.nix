@@ -28,8 +28,8 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Enable Steam and the AAGL anime-game launchers.  This also makes the
-        aagl NixOS module's telemetry blocking active.
+        Enable Steam, NTSync and the system-side support for the home-manager
+        umu/Proton launchers.
       '';
     };
   };
@@ -186,6 +186,7 @@ in
         enable = true;
         remotePlay.openFirewall = true;
         dedicatedServer.openFirewall = false;
+        extraCompatPackages = [ pkgs.proton-ge-bin ];
       };
 
       # Wine/Proton use NTSync to emulate NT synchronization primitives.  The
@@ -193,13 +194,6 @@ in
       # expose /dev/ntsync; without that, games fall back to the slower
       # server/fsync paths.
       boot.kernelModules = [ "ntsync" ];
-
-      # Universal launcher plus the dedicated per-game launchers for titles
-      # whose anime-games-launcher store entry is still a WIP stub.
-      programs.anime-games-launcher.enable = true;
-      programs.anime-game-launcher.enable = true;
-      programs.honkers-launcher.enable = true;
-      programs.honkers-railway-launcher.enable = true;
     })
   ];
 }

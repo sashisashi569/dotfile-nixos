@@ -124,7 +124,7 @@ NixOS flake です。GitHub Actions が毎週 `flake.lock` を更新して全ホ
 | package | GStreamer（base/good/bad/ugly/libav） |
 | option | fcitx5 + `fcitx5-mozc`（`ime.nix`） |
 | env | `QT_QPA_PLATFORMTHEME=qt6ct`, `NIXOS_OZONE_WL`, `GST_PLUGIN_SYSTEM_PATH_1_0` など |
-| option | `sashi.desktop.gaming.enable`（Steam/AAGL） |
+| option | `sashi.desktop.gaming.enable`（Steam / NTSync） |
 
 ### `sashi/core`（home-manager）
 
@@ -142,8 +142,9 @@ NixOS flake です。GitHub Actions が毎週 `flake.lock` を更新して全ホ
 
 | 分類 | 内容 |
 | --- | --- |
-| package | `lutris`, `bottles` |
+| package | `bottles` |
 | package | `discord`, `prismlauncher`, `osu-lazer-bin` |
+| package | `battlenet`, `silver-palace`, `hoyoplay`（Nix 管理の umu/Proton ラッパー） |
 
 ### ホスト固有
 

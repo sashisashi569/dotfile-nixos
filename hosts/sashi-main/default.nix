@@ -27,7 +27,7 @@
   # Compute host: libvirt/QEMU and virt-manager.
   sashi.develop.virtualisation.enable = true;
 
-  # Gaming: Steam and AAGL launchers.
+  # Gaming: Steam and umu/Proton launchers.
   sashi.desktop.gaming.enable = true;
 
   home-manager.users.sashi.imports = [
