@@ -53,7 +53,8 @@
 
   [input.touchpad]
   tap = true
-  natural_scroll = false
+  # Reverse scroll direction on the touchpad only; mice keep the default.
+  natural_scroll = true
   disable_while_typing = true
 
   [input.focus]
