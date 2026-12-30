@@ -41,7 +41,25 @@
 
   # Intel thermal management and laptop battery/AC tuning.
   services.thermald.enable = true;
-  services.tlp.enable = true;
+
+  # TLP defaults already enable runtime PM, Wi-Fi power save, USB autosuspend
+  # and audio power saving on battery.  On this machine also use TLP's
+  # power-saver profile on battery and cap CPU turbo/P-states there; AC keeps
+  # the performance profile with full clocks.
+  services.tlp = {
+    enable = true;
+    settings = {
+      TLP_PROFILE_BAT = "SAV";
+
+      CPU_MAX_PERF_ON_AC = 100;
+      CPU_MAX_PERF_ON_BAT = 80;
+      CPU_MAX_PERF_ON_SAV = 60;
+
+      CPU_BOOST_ON_AC = 1;
+      CPU_BOOST_ON_BAT = 1;
+      CPU_BOOST_ON_SAV = 0;
+    };
+  };
 
   home-manager.users.sashi.imports = [
     ../../sashi/core
