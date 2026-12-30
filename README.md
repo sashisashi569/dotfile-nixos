@@ -144,7 +144,7 @@ NixOS flake です。GitHub Actions が毎週 `flake.lock` を更新して全ホ
 | --- | --- |
 | package | `bottles` |
 | package | `discord`, `prismlauncher`, `osu-lazer-bin` |
-| package | `battlenet`, `silver-palace`, `hoyoplay`（Nix 管理の umu/Proton ラッパー） |
+| option | `sashi.gaming.games.{battlenet,silver-palace,hoyoplay}.enable`（ゲーム別 umu/Proton ラッパー） |
 
 ### ホスト固有
 

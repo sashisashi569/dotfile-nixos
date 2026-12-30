@@ -186,7 +186,7 @@ in
         enable = true;
         remotePlay.openFirewall = true;
         dedicatedServer.openFirewall = false;
-        extraCompatPackages = [ pkgs.proton-ge-bin ];
+        extraCompatPackages = [ pkgs.proton-ge ];
       };
 
       # Wine/Proton use NTSync to emulate NT synchronization primitives.  The

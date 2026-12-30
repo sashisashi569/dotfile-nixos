@@ -21,6 +21,12 @@
     # nixpkgs revision so its binary cache substitutions actually hit.
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
+    # Daily-tracked GE-Proton builds, shared by Steam and the umu wrappers.
+    proton-ge = {
+      url = "github:Daaboulex/proton-ge-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,6 +74,10 @@
               # `nixos-version --configuration-revision` identifies the commit
               # a generation was built from (used by the rebuild notification).
               system.configurationRevision = self.rev or self.dirtyRev or null;
+
+              # Make pkgs.proton-ge available to both Steam and home-manager
+              # (home-manager shares the global pkgs via useGlobalPkgs).
+              nixpkgs.overlays = [ inputs.proton-ge.overlays.default ];
 
               nix.settings = aagl.nixConfig;
 
