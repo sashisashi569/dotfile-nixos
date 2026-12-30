@@ -43,7 +43,8 @@
   layout = "${keyboardLayout}"
   repeat_rate = 25
   repeat_delay = 600
-  numlock_toggle = true
+  # Umbriel defaults to enabling NumLock; keep it off instead.
+  numlock_toggle = false
 
   [input.mouse]
   # Match the old Hyprland `accel_profile = "flat"` / `sensitivity = 0`.
