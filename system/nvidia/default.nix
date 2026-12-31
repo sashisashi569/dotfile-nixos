@@ -16,21 +16,20 @@
     nvidiaSettings = true;
 
     # Use the latest driver (620.85.02 open kernel modules in nixpkgs stable)
-    # rather than the slower 580 LTSB branch, with the upstream fixes for the
-    # 620 GPU VA/DMA mapping corruption bug backported.  Under VRAM pressure
-    # intermapRegisterDmaMapping failures corrupt the DevMemoryTable btree;
-    # teardown then oopses in btreeUnlink or cycles the table and deadlocks
-    # the RM lock (typically triggered by Proton/Vulkan games).  See
-    # NVIDIA/open-gpu-kernel-modules issues #1540 and #1697.
+    # with the complete ogkm-experimental 620.85.02 series (207 patches on
+    # top of the upstream tag, commit c507de99) applied to the open kernel
+    # modules.
     #
-    # The fixes are still unmerged upstream:
-    #   - PR #1542: keep the VirtualMemory in DevMemoryTable when a mapping
-    #     insert fails
-    #   - PR #1705: align partial VirtualMemory unmaps to the mapping page size
-    #   - PR #1706: normalize sub-big-page shifted full VirtualMemory unmaps
-    #     (rebased on #1705: they share helpers and conflict textually)
+    # The series keeps sysmem/shared-memory fallback working under VRAM
+    # pressure (sysmem allocation failure and fragmentation fixes, GEM
+    # fallback/backoff), fixes the VRAM-pressure VA/DMA unmap and
+    # DevMemoryTable corruption bugs (PRs #1483, #1542, #1705, #1706), and
+    # fixes page flip/display stalls.  It supersedes the three individually
+    # backported patches previously stored in ./patches/.
     #
-    # Drop these patches once a fixed 620+ driver is available.
+    # Regenerate ogkm-620.85.02-series.patch by stripping the mbox headers
+    # from patches/620.85.02/*.patch of kakra/ogkm-experimental in series
+    # order (see that repo's patches/620.85.02/series).
     package =
       let
         base = config.boot.kernelPackages.nvidiaPackages.stable;
@@ -39,9 +38,7 @@
         passthru = (old.passthru or { }) // {
           open = base.open.overrideAttrs (oldOpen: {
             patches = (oldOpen.patches or [ ]) ++ [
-              ./patches/0001-mapping-list-keep-devm-memory-table-node-on-insert-failure.patch
-              ./patches/0002-rm-align-partial-virtualmemory-unmaps.patch
-              ./patches/0003-rm-normalize-shifted-full-virtualmemory-unmaps.patch
+              ./patches/ogkm-620.85.02-series.patch
             ];
           });
         };
