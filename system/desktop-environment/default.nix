@@ -194,6 +194,11 @@ in
       # expose /dev/ntsync; without that, games fall back to the slower
       # server/fsync paths.
       boot.kernelModules = [ "ntsync" ];
+
+      # SC Controller (used by per-game remapper opt-ins) creates the virtual
+      # Xbox 360 pad through uinput and reads DualSense via its udev rules.
+      hardware.uinput.enable = true;
+      services.udev.packages = [ pkgs.sc-controller ];
     })
   ];
 }

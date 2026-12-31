@@ -17,10 +17,21 @@ let
     title = "HoYoPlay";
     exe = "${config.home.homeDirectory}/Games/hoyoplay/drive_c/Program Files/HoYoPlay/launcher.exe";
     prefix = "${config.home.homeDirectory}/Games/hoyoplay";
+    remapperProfile = if cfg.remapper.enable then cfg.remapper.profile else null;
   };
 in
 {
-  options.sashi.gaming.games.hoyoplay.enable = lib.mkEnableOption "HoYoPlay launcher via umu/Proton";
+  options.sashi.gaming.games.hoyoplay = {
+    enable = lib.mkEnableOption "HoYoPlay launcher via umu/Proton";
+    remapper = {
+      enable = lib.mkEnableOption "SC Controller Xbox remapper for HoYoPlay";
+      profile = lib.mkOption {
+        type = lib.types.str;
+        default = "XBox Controller";
+        description = "SC Controller profile used when the remapper is enabled.";
+      };
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     home.packages = [ game ];

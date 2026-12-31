@@ -12,7 +12,12 @@
   # Enable each umu/Proton game launcher individually as needed.
   sashi.gaming.games = {
     battlenet.enable = true;
-    silver-palace.enable = true;
+    silver-palace = {
+      enable = true;
+      # Silver Palace only understands XInput on PC; expose the DualSense as
+      # an Xbox 360 pad while this game is running.
+      remapper.enable = true;
+    };
     hoyoplay.enable = true;
   };
 }

@@ -145,6 +145,7 @@ NixOS flake です。GitHub Actions が毎週 `flake.lock` を更新して全ホ
 | package | `bottles` |
 | package | `discord`, `prismlauncher`, `osu-lazer-bin` |
 | option | `sashi.gaming.games.{battlenet,silver-palace,hoyoplay}.enable`（ゲーム別 umu/Proton ラッパー） |
+| option | `sashi.gaming.games.<name>.remapper.{enable,profile}`（SC Controller による Xbox パッドエミュレーション、既定無効） |
 
 ### ホスト固有
 

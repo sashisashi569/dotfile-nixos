@@ -70,9 +70,24 @@ in
       store ? null,
       args ? [ ],
       extraEnv ? { },
+      # When set, run SC Controller's Xbox 360 remapper only for this game's
+      # session, using the given SC Controller profile name.
+      remapperProfile ? null,
     }:
     let
       unit = "sashi-umu-${name}.service";
+
+      remapper =
+        if remapperProfile != null then
+          pkgs.writeShellApplication {
+            name = "${name}-remapper";
+            runtimeInputs = [ pkgs.sc-controller ];
+            text = ''
+              exec scc-daemon --alone --foreground ${lib.escapeShellArg remapperProfile} start
+            '';
+          }
+        else
+          null;
 
       exports = ''
         export PROTONPATH="${proton.steamcompattool}"
@@ -114,16 +129,29 @@ in
         text = ''
           ${exports}
 
-          "${tray}/bin/${name}-tray" &
-          tray_pid=$!
+          tray_pid=""
+          remapper_pid=""
 
-          cleanup_tray() {
-            if [ -n "''${tray_pid:-}" ]; then
+          cleanup_helpers() {
+            if [ -n "$tray_pid" ]; then
               kill "$tray_pid" 2>/dev/null || true
               wait "$tray_pid" 2>/dev/null || true
               tray_pid=""
             fi
+            if [ -n "$remapper_pid" ]; then
+              kill "$remapper_pid" 2>/dev/null || true
+              wait "$remapper_pid" 2>/dev/null || true
+              remapper_pid=""
+            fi
           }
+
+          "${tray}/bin/${name}-tray" &
+          tray_pid=$!
+
+          ${lib.optionalString (remapperProfile != null) ''
+            "${remapper}/bin/${name}-remapper" &
+            remapper_pid=$!
+          ''}
 
           umu-run "${exe}" ${lib.escapeShellArgs args} &
           child=$!
@@ -142,7 +170,8 @@ in
               remaining=0
               while IFS= read -r pid; do
                 [ "$pid" = "$$" ] && continue
-                [ -n "''${tray_pid:-}" ] && [ "$pid" = "$tray_pid" ] && continue
+                [ -n "$tray_pid" ] && [ "$pid" = "$tray_pid" ] && continue
+                [ -n "$remapper_pid" ] && [ "$pid" = "$remapper_pid" ] && continue
                 remaining=1
                 break
               done < "$cgroup_dir/cgroup.procs"
@@ -154,7 +183,7 @@ in
             done
           fi
 
-          cleanup_tray
+          cleanup_helpers
           exit "$status"
         '';
       };
