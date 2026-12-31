@@ -80,6 +80,9 @@ in
         export GAMEID="''${GAMEID:-${gameId}}"
         ${lib.optionalString (store != null) ''export STORE="''${STORE:-${store}}"''}
         export UMU_RUNTIME_UPDATE="''${UMU_RUNTIME_UPDATE:-0}"
+        # Use Proton's native Wayland driver by default; set
+        # PROTON_ENABLE_WAYLAND=0 to fall back to XWayland.
+        export PROTON_ENABLE_WAYLAND="''${PROTON_ENABLE_WAYLAND:-1}"
         ${lib.concatStringsSep "\n" (
           lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg (toString v)}") extraEnv
         )}
@@ -172,8 +175,8 @@ in
           env_args=()
           for var in WAYLAND_DISPLAY DISPLAY XAUTHORITY XDG_SESSION_TYPE \
             XDG_CURRENT_DESKTOP XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS \
-            XDG_DATA_HOME LC_ALL LANG PROTON_VERB UMU_LOG GAMEID STORE \
-            UMU_RUNTIME_UPDATE; do
+            XDG_DATA_HOME LC_ALL LANG PROTON_VERB PROTON_ENABLE_WAYLAND \
+            UMU_LOG GAMEID STORE UMU_RUNTIME_UPDATE; do
             if [ -n "''${!var+x}" ]; then
               env_args+=(--setenv="$var")
             fi
