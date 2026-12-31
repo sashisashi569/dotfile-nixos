@@ -79,11 +79,23 @@ in
 
       remapper =
         if remapperProfile != null then
+          let
+            defaultProfile = "${pkgs.sc-controller}/share/scc/default_profiles/${remapperProfile}.sccprofile";
+          in
           pkgs.writeShellApplication {
             name = "${name}-remapper";
             runtimeInputs = [ pkgs.sc-controller ];
             text = ''
-              exec scc-daemon --alone --foreground ${lib.escapeShellArg remapperProfile} start
+              profile=${lib.escapeShellArg defaultProfile}
+              if [ -f "$HOME/.config/scc/profiles/${remapperProfile}.sccprofile" ]; then
+                profile="$HOME/.config/scc/profiles/${remapperProfile}.sccprofile"
+              elif [ -f ${lib.escapeShellArg remapperProfile} ]; then
+                profile=${lib.escapeShellArg remapperProfile}
+              fi
+              # Keep SC Controller headless: its Wayland branch spawns an OSD
+              # daemon ignoring --alone, which would keep the game cgroup alive.
+              unset DISPLAY WAYLAND_DISPLAY
+              exec scc-daemon --alone --foreground "$profile" start
             '';
           }
         else

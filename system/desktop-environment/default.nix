@@ -199,6 +199,12 @@ in
       # Xbox 360 pad through uinput and reads DualSense via its udev rules.
       hardware.uinput.enable = true;
       services.udev.packages = [ pkgs.sc-controller ];
+      services.udev.extraRules = ''
+        # DualSense USB / evdev / hidraw access for SC Controller
+        SUBSYSTEM=="usb", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="0ce6", MODE="0660", TAG+="uaccess"
+        SUBSYSTEM=="input", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="0ce6", MODE="0660", TAG+="uaccess"
+        KERNEL=="hidraw*", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="0ce6", MODE="0660", TAG+="uaccess"
+      '';
     })
   ];
 }
